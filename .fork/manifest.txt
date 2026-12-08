@@ -1,0 +1,11 @@
+# Active topic branches to rebase onto `fork/meta` and merge into `custom`.
+#
+# Rules:
+# - Branches are processed and merged into `custom` in the order listed below.
+# - Blank lines and lines starting with '#' are ignored.
+# - To temporarily disable a feature without deleting its branch, comment it out
+#   and run `git fork-sync --rebuild-only`.
+#
+# Example:
+# fork/dev-scripts
+# fork/map-popup
