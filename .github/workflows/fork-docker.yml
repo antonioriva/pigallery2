@@ -1,0 +1,105 @@
+name: Fork Docker (GHCR)
+
+on:
+  push:
+    branches:
+      - custom
+  workflow_dispatch:
+    inputs:
+      container:
+        description: Base image variant
+        type: choice
+        default: debian-trixie
+        options:
+          - debian-trixie
+          - alpine
+      platforms:
+        description: Target platforms (comma-separated, e.g. linux/amd64,linux/arm64)
+        type: string
+        default: linux/amd64
+
+concurrency:
+  group: fork-docker-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CONTAINER: ${{ inputs.container || 'debian-trixie' }}
+      PLATFORMS: ${{ inputs.platforms || 'linux/amd64' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Create release bundle
+        run: |
+          npm run create-release -- --skip-opt-packages=ffmpeg-static,ffprobe-static --force-opt-packages
+          rm -rf pigallery2-release
+          mv release pigallery2-release
+
+      - name: Set up QEMU
+        if: contains(env.PLATFORMS, 'arm')
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute image tags
+        id: meta
+        shell: bash
+        run: |
+          IMAGE="ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          {
+            echo "tags<<EOF"
+            if [ "$CONTAINER" = "debian-trixie" ]; then
+              echo "${IMAGE}:latest"
+              echo "${IMAGE}:custom"
+              echo "${IMAGE}:custom-${CONTAINER}"
+              echo "${IMAGE}:sha-${SHORT_SHA}"
+            else
+              echo "${IMAGE}:custom-${CONTAINER}"
+              echo "${IMAGE}:sha-${SHORT_SHA}-${CONTAINER}"
+            fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/${{ env.CONTAINER }}/Dockerfile.build
+          platforms: ${{ env.PLATFORMS }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.description=Personal fork of PiGallery2 (custom branch)
+          cache-from: type=gha,scope=fork-${{ env.CONTAINER }}
+          cache-to: type=gha,mode=max,scope=fork-${{ env.CONTAINER }}
