@@ -9,3 +9,5 @@
 # Example:
 # fork/dev-scripts
 # fork/map-popup
+
+fork/ci
