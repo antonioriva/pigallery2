@@ -1,0 +1,9 @@
+# Fork workflow configuration (used by .fork/sync.sh)
+# Keep this file portable: edit values when reusing .fork/sync.sh in other repositories.
+
+UPSTREAM_REMOTE="upstream"
+FORK_REMOTE="origin"
+UPSTREAM_BRANCH="master"
+META_BRANCH="fork/meta"
+INTEGRATION_BRANCH="custom"
+MANIFEST_FILE=".fork/manifest.txt"
