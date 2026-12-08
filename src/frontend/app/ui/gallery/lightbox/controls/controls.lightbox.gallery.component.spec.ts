@@ -538,5 +538,60 @@ describe('ControlsLightboxComponent', () => {
       key('c');
       expect(query('.controls-bottom-left-title')!.classList).not.toContain('controls-nodim');
     });
+
+    it('should format photographic metadata with standard units', () => {
+      lightboxService.bottomLeftTitle.set([
+        LightBoxTitleTexts.camera,
+        LightBoxTitleTexts.focal_length_unit,
+        LightBoxTitleTexts.iso_unit,
+        LightBoxTitleTexts.fstop_unit,
+        LightBoxTitleTexts.exposure_unit,
+      ]);
+      create();
+      const mediaWithCamera = new GridMedia({
+        name: 'fuji.jpg',
+        directory: {name: 'Vacation', path: './'},
+        metadata: {
+          size: {width: 3000, height: 2000},
+          creationDate: Date.UTC(2020, 0, 1),
+          fileSize: 1024,
+          cameraData: {
+            model: 'X-E5',
+            focalLength: 16,
+            ISO: 250,
+            fStop: 8,
+            exposure: 1 / 250,
+          },
+        },
+      } as unknown as PhotoDTO, 300, 200, 0);
+      fixture.componentRef.setInput('activePhoto', mediaWithCamera);
+      fixture.detectChanges();
+      expect(query('.controls-bottom-left-title')!.textContent!.trim()).toBe('X-E5 - 16mm - ISO 250 - f/8 - 1/250s');
+    });
+
+    it('should format long exposures in seconds and omit missing camera metadata', () => {
+      lightboxService.bottomLeftTitle.set([
+        LightBoxTitleTexts.focal_length_unit,
+        LightBoxTitleTexts.iso_unit,
+        LightBoxTitleTexts.fstop_unit,
+        LightBoxTitleTexts.exposure_unit,
+      ]);
+      create();
+      expect(query('.controls-bottom-left-title')).toBeNull();
+
+      const longExposure = new GridMedia({
+        name: 'night.jpg',
+        directory: {name: 'Vacation', path: './'},
+        metadata: {
+          size: {width: 3000, height: 2000},
+          creationDate: Date.UTC(2020, 0, 1),
+          fileSize: 1024,
+          cameraData: {exposure: 2},
+        },
+      } as unknown as PhotoDTO, 300, 200, 0);
+      fixture.componentRef.setInput('activePhoto', longExposure);
+      fixture.detectChanges();
+      expect(query('.controls-bottom-left-title')!.textContent!.trim()).toBe('2s');
+    });
   });
 });

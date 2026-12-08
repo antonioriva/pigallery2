@@ -93,6 +93,10 @@ EnumTranslations[LightBoxTitleTexts[LightBoxTitleTexts.directory]] = $localize`D
 EnumTranslations[LightBoxTitleTexts[LightBoxTitleTexts.titleOrCaption]] = $localize`Title or Caption`;
 EnumTranslations[LightBoxTitleTexts[LightBoxTitleTexts.titleOrDirectory]] = $localize`Title or Directory`;
 EnumTranslations[LightBoxTitleTexts[LightBoxTitleTexts.titleOrCaptionOrDirectory]] = $localize`Title or Caption or Directory`;
+EnumTranslations[LightBoxTitleTexts[LightBoxTitleTexts.iso_unit]] = $localize`ISO (with unit)`;
+EnumTranslations[LightBoxTitleTexts[LightBoxTitleTexts.fstop_unit]] = $localize`f-stop (with unit)`;
+EnumTranslations[LightBoxTitleTexts[LightBoxTitleTexts.focal_length_unit]] = $localize`Focal length (with unit)`;
+EnumTranslations[LightBoxTitleTexts[LightBoxTitleTexts.exposure_unit]] = $localize`Exposure (with unit)`;
 
 
 EnumTranslations[SearchQueryTypes[SearchQueryTypes.AND]] = $localize`And`;

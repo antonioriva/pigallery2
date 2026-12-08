@@ -507,6 +507,34 @@ export class ControlsLightboxComponent implements OnDestroy {
         case LightBoxTitleTexts.titleOrCaptionOrDirectory:
           retTexts.push(m.metadata.title || m.metadata.caption || getDir());
           break;
+        case LightBoxTitleTexts.iso_unit: {
+          const iso = m.metadata.cameraData?.ISO;
+          if (iso) {
+            retTexts.push(`ISO ${iso}`);
+          }
+          break;
+        }
+        case LightBoxTitleTexts.fstop_unit: {
+          const fStop = m.metadata.cameraData?.fStop;
+          if (fStop) {
+            retTexts.push(`f/${fStop}`);
+          }
+          break;
+        }
+        case LightBoxTitleTexts.focal_length_unit: {
+          const focalLength = m.metadata.cameraData?.focalLength;
+          if (focalLength) {
+            retTexts.push(`${focalLength}mm`);
+          }
+          break;
+        }
+        case LightBoxTitleTexts.exposure_unit: {
+          const exposure = m.metadata.cameraData?.exposure;
+          if (exposure) {
+            retTexts.push(exposure >= 1 ? `${exposure}s` : `1/${Math.round(1 / exposure)}s`);
+          }
+          break;
+        }
       }
     }
     return retTexts.map(s => s?.trim()).filter(Boolean).join(' - ');
