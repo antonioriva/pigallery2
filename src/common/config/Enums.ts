@@ -89,8 +89,13 @@ export enum LightBoxTitleTexts {
   directory,
   titleOrCaption,
   titleOrDirectory,
-  titleOrCaptionOrDirectory
+  titleOrCaptionOrDirectory,
 
+  // Fork additions: high IDs avoid numeric collisions with future upstream entries
+  iso_unit = 1001,
+  fstop_unit = 1002,
+  focal_length_unit = 1003,
+  exposure_unit = 1004
 }
 
 export enum NavigationLinkTypes {
